@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Escolha Sim ou Não</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+
+    body{
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      min-height:100vh;padding:20px;overflow-x:hidden;
+      background:linear-gradient(135deg,#6a11cb 0%,#2575fc 100%);
+    }
+
+    .container{
+      text-align:center;padding:40px;width:90%;max-width:800px;margin-bottom:30px;
+      background:rgba(255,255,255,.95);border-radius:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,.2);
+    }
+
+    h1{color:#333;font-size:2.2rem;line-height:1.4;margin-bottom:40px}
+
+    .buttons-container{
+      display:flex;justify-content:center;align-items:center;gap:30px;
+      margin-top:40px;flex-wrap:wrap;position:relative;min-height:120px;
+    }
+
+    .btn{
+      padding:18px 40px;font-size:1.5rem;font-weight:bold;min-width:140px;
+      border:none;border-radius:12px;cursor:pointer;transition:all .3s ease;
+      box-shadow:0 5px 15px rgba(0,0,0,.1);position:relative;
+    }
+
+    #btn-sim{color:#fff;background:linear-gradient(to right,#4CAF50,#45a049)}
+    #btn-sim:hover{transform:scale(1.05);box-shadow:0 7px 20px rgba(76,175,80,.4)}
+
+    #btn-nao{color:#fff;background:linear-gradient(to right,#f44336,#d32f2f)}
+    #btn-nao:hover{transform:scale(1.05);box-shadow:0 7px 20px rgba(244,67,54,.4)}
+
+    .instructions{margin-top:30px;color:#fff;text-align:center;font-size:1.1rem;max-width:600px;line-height:1.6}
+
+    .counter{
+      position:fixed;top:20px;right:20px;z-index:100;
+      background:rgba(255,255,255,.9);padding:10px 20px;border-radius:50px;font-weight:bold;
+      box-shadow:0 3px 10px rgba(0,0,0,.2);
+    }
+
+    /* placeholder invisível para manter o espaço do "Não" após a fuga */
+    .btn-placeholder{
+      width:140px;height:58px;border-radius:12px;opacity:0;pointer-events:none;
+    }
+
+    @media (max-width:600px){
+      h1{font-size:1.7rem}
+      .btn{padding:15px 30px;font-size:1.2rem;min-width:120px}
+      .btn-placeholder{width:120px;height:50px}
+      .container{padding:25px}
+    }
+  </style>
+</head>
+<body>
+  <div class="counter">Tentativas no "Não": <span id="attempts">0</span></div>
+
+  <div class="container">
+    <h1>Tu da né ?</h1>
+    <div class="buttons-container" id="buttons">
+      <button id="btn-sim" class="btn">Sim</button>
+      <button id="btn-nao" class="btn">Não</button>
+    </div>
+  </div>
+
+ 
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const btnSim = document.getElementById('btn-sim');
+      const btnNao = document.getElementById('btn-nao');
+      const attemptsEl = document.getElementById('attempts');
+      const buttons = document.getElementById('buttons');
+      const youtubeURL = "https://www.youtube.com/watch?v=kIte0CuJZ5E";
+
+      let attempts = 0;
+      let jaFugiu = false; // garante que só começa a mover após o primeiro clique
+
+      function moverBotaoNao() {
+        attempts++;
+        attemptsEl.textContent = attempts;
+
+        // Na primeira fuga, cria um placeholder invisível no lugar do "Não"
+        if (!jaFugiu) {
+          const rect = btnNao.getBoundingClientRect();
+          const ph = document.createElement('div');
+          ph.className = 'btn-placeholder';
+          // tenta usar dimensões reais do botão para desktop
+          ph.style.width = rect.width + 'px';
+          ph.style.height = rect.height + 'px';
+          buttons.insertBefore(ph, btnNao.nextSibling); // fica no lugar do "Não"
+          jaFugiu = true;
+        }
+
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+
+        const w = btnNao.offsetWidth;
+        const h = btnNao.offsetHeight;
+
+        const maxX = windowWidth - w - 40;
+        const maxY = windowHeight - h - 40;
+
+        const x = Math.floor(Math.random() * maxX);
+        const y = Math.floor(Math.random() * maxY);
+
+        btnNao.style.position = 'fixed';
+        btnNao.style.left = x + 'px';
+        btnNao.style.top = y + 'px';
+        btnNao.style.transform = 'none';
+        btnNao.style.transition = 'all .3s ease';
+
+        if (attempts > 5) {
+          const colors = [
+            'linear-gradient(to right,#ff9800,#f57c00)',
+            'linear-gradient(to right,#9c27b0,#7b1fa2)',
+            'linear-gradient(to right,#2196f3,#1976d2)',
+            'linear-gradient(to right,#009688,#00796b)',
+            'linear-gradient(to right,#ff5722,#e64a19)'
+          ];
+          btnNao.style.background = colors[Math.floor(Math.random() * colors.length)];
+        }
+        if (attempts > 10) {
+          btnNao.style.fontSize = (1.2 - attempts/100) + 'rem';
+          btnNao.style.padding = (15 - attempts/10) + 'px ' + (25 - attempts/10) + 'px';
+        }
+      }
+
+      // Só move quando CLICAR no "Não"
+      btnNao.addEventListener('click', moverBotaoNao);
+
+      // Remove qualquer comportamento de fuga automática:
+      // - sem mouseover
+      // - sem setTimeout inicial
+
+      // Clique no "Sim"
+      btnSim.addEventListener('click', () => {
+        btnSim.style.transform = 'scale(1.2)';
+        btnSim.style.background = 'linear-gradient(to right,#2e7d32,#1b5e20)';
+        setTimeout(() => (window.location.href = youtubeURL), 500);
+      });
+    });
+  </script>
+</body>
+</html>
